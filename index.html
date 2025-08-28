@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NewDisha - Dashboard</title>
+    <link rel="stylesheet" href="styles/main.css" />
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to bottom, #000000, #1a1a1a);
+            color: white;
+            overflow-x: hidden;
+            scroll-snap-type: y mandatory;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .navbar .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar .logo img {
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .navbar .logo span {
+            font-size: 1.2rem;
+            color: white;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .navbar nav ul {
+            list-style: none;
+            display: flex;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        .navbar nav ul li {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            padding: 6px 12px;
+            transition: background 0.3s;
+            position: relative;
+        }
+
+        .navbar nav ul li:hover {
+            background: linear-gradient(to top, #00cfff 10%, rgba(255, 255, 255, 0) 80%);
+        }
+
+        .navbar nav ul li:hover .profile-features {
+            display: block;
+        }
+
+        .profile-features {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 8px 0;
+            min-width: 150px;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 207, 255, 0.2);
+        }
+
+        .profile-features a {
+            display: block;
+            padding: 8px 16px;
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .profile-features a:hover {
+            background: rgba(0, 207, 255, 0.1);
+        }
+
+        .navbar nav ul li a {
+            text-decoration: none;
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .navbar nav ul li img.notification-icon {
+            display: inline;
+            filter: invert(100%);
+            width: 18px;
+            height: 18px;
+        }
+
+        .section-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.8s ease, opacity 0.8s ease;
+            opacity: 0;
+            transform: scale(0.95);
+            scroll-snap-align: start;
+            padding-top: 60px;
+            box-sizing: border-box;
+            position : relative;
+            z-index: 1;
+            background-color: black;
+        }
+
+        .section-container.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .section-container .content {
+            text-align: center;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        .video-grid {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 60px);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            z-index: 0;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .video-grid video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px 20px;
+            text-align: center;
+            border-top: 1px solid #333;
+            font-size: 0.85rem;
+            color: #888;
+            z-index: 10;
+        }
+
+        .login-button {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            z-index: 15;
+            background-color: #00cfff;
+            color: black;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .chatbot-button {
+        position: fixed;
+        top: 80px;
+        right: 130px; /* Closer to the login button */
+        z-index: 15;
+        background-color: #00cfff;
+        color: black;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .chatbot-container {
+        position: fixed;
+        top: 80px;
+        right: 170px; /* Adjust based on the chatbot button's new position */
+        background: rgba(0, 0, 0, 0.9);
+        color: white;
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 15px;
+        z-index: 20;
+        display: none; /* Initially hidden */
+    }
+
+        .blurred {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .about-container {
+            display: flex;
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .about-left, .about-right {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .about-left {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-right: 1px solid #333;
+        }
+
+        .about-heading {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00cfff;
+            border-bottom: 2px solid #00cfff;
+            padding-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .about-description {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .about-features {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-row {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 16px;
+            border-bottom: 1px solid #444;
+            cursor: pointer;
+            transition: background 0.3s;
+            color: white;
+            font-weight: 500;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .feature-row:hover {
+            background: #00cfff;
+            color: black;
+        }
+
+        .about-right {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-wrapper {
+            width: 100%;
+            max-width: 400px;
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .slide-container {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .career-section .career-content {
+        max-width: 1200px; /* Adjust as needed */
+        display: flex;
+        flex-direction: column; /* Stack elements initially */
+        gap: 30px; /* Spacing between containers */
+        align-items: center; /* Center items horizontally */
+        padding: 80px 20px 20px 20px; /* Add top padding */
+    }
+
+    .career-section .points-container {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 30px;
+    }
+
+    .career-section .seeker-points,
+    .career-section .recruiter-points {
+        width: 35%; /* Adjust as needed */
+        text-align: left;
+    }
+
+    .career-section .seeker-points:hover,
+.career-section .recruiter-points:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 8px rgb(0, 229, 255);
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .career-section .seeker-points h3,
+    .career-section .recruiter-points h3 {
+        color: #00cfff;
+        margin-top: 0;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #333;
+        padding-bottom: 5px;
+    }
+
+    .career-section .seeker-benefits li,
+    .career-section .recruiter-benefits li {
+        color: #ddd;
+        line-height: 1.6;
+        margin-bottom: 5px;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .career-section .seeker-benefits li:hover,
+    .career-section .recruiter-benefits li:hover {
+        color: #00cfff;
+    }
+
+    .career-section .image-slideshow-container {
+        width: 25%; /* Adjust as needed */
+        height: 150px; /* Adjust as needed */
+    }
+
+    .career-section .image-slideshow-container:hover {
+    box-shadow: 0 8px 15px rgb(4, 200, 234); /* Example shadow */
+    cursor: pointer; /* Optional: Indicate interactivity */
+    transition: box-shadow 0.3s ease; /* Smooth transition */
+}
+
+    .career-section .preview-wrapper {
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        height: 100%;
+    }
+
+    .career-section .career-slides {
+        display: flex;
+        height: 100%;
+        transition: transform 0.6s ease-in-out;
+    }
+
+    .career-section .career-slides img {
+        width: 100%;
+        flex-shrink: 0;
+        object-fit: contain; /* Or cover, try both */
+        opacity: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        transition: opacity 0.6s ease-in-out;
+    }
+
+    .career-section .career-slides img.active-slide {
+        opacity: 1;
+    }
+
+    .career-section .general-info {
+    width: 100%;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease-in-out; /* For the hover effect */
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.career-section .general-info:hover {
+    box-shadow: 0 8px 15px rgb(2, 218, 251); /* Highlight on hover - RE-ADDED */
+}
+
+.career-section .general-info h3 {
+    color: #00cfff;
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 8px;
+    text-align: center;
+}
+
+.career-section .general-info p {
+    color: #ccc;
+    line-height: 1.5;
+    margin-bottom: 15px;
+    text-align: center;
+    width: 400px;
+    white-space: nowrap;
+}
+
+.career-section .general-info a {
+    color: #00cfff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+.career-section .general-info a:hover {
+    color: #00a3d1;
+}
+
+    /* Adjustments to the section container to potentially reduce overall height */
+    #section-3 {
+        padding-top: 80px; /* Adjust top padding if needed to account for navbar */
+        padding-bottom: 60px; /* Add some bottom padding to the section */
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start; /* Align content to the top of the section */
+        align-items: center; /* Center the content horizontally */
+        min-height: auto; /* Allow the section height to be determined by content */
+    }
+
+    #section-3 .content {
+        width: 90%; /* Or a fixed width like 1200px */
+        max-width: 1200px;
+        margin: 0 auto; /* Center the content within the section */
+    }
+    /* Specific layout for the Reports section */
+    .reports-layout {
+        align-items: stretch; /* Make left and right containers the same height */
+    }
+
+    .reports-visual {
+        min-height: auto; /* Adjust min-height for the slideshow */
+    }
+
+    .reports-slides {
+        display: flex;
+        flex-direction: column; /* Stack images vertically initially */
+        transition: transform 0.6s ease-in-out; /* Smooth transition for slideshow */
+        height: 400px; /* Set a fixed height for the slideshow container */
+    }
+
+    .reports-slides img {
+        position: absolute; /* Overlay images for the slideshow effect */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* Or cover, depending on your image aspect ratios */
+        opacity: 0;
+        transition: opacity 0.6s ease-in-out;
+    }
+
+    .reports-slides img.active-slide {
+        opacity: 1;
+    }
+
+    .active-report {
+        background: #00cfff;
+        color: black;
+    }
+
+        .contact-container {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: space-between; /* Will now distribute remaining space */
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+        gap: 20px; /* Add a gap between the flex items (contact-cards) */
+    }
+
+    .contact-card {
+        width: 25%; /* Each container takes exactly 1/4 of the parent width */
+        margin-right: 0; /* Remove right margin as space-between will handle it */
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        display: grid;
+        grid-template-rows: 1fr auto auto auto auto; /* Adjust rows for description */
+        text-align: center;
+        padding: 10px;
+        box-sizing: border-box;
+        transition: box-shadow 0.3s ease-in-out; /* For the hover effect */
+    }
+
+    .contact-card:hover {
+        box-shadow: 0 8px 15px rgb(2, 218, 251); /* Increased shadow on hover */
+    }
+
+    .contact-card:last-child {
+        margin-right: 0; /* Remove right margin from the last container */
+    }
+
+    .author-img {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 10px;
+        overflow: hidden; /* Clip the image to the square */
+    }
+
+    .author-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Maintain aspect ratio and cover the square */
+        border-radius: 0; /* Remove border radius for square shape */
+    }
+
+    .author-name {
+        font-weight: bold;
+        font-size: 1rem;
+        padding: 5px 0;
+    }
+
+    .author-role,
+    .author-contact {
+        font-size: 0.85rem;
+        color: #ccc;
+        padding: 2px 0;
+    }
+
+    .author-description {
+        font-size: 0.9rem;
+        color: #ddd;
+        padding: 10px;
+        line-height: 1.4;
+    }
+
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <img src="assests/svgicon.svg" alt="NewDisha Logo">
+            <span>NewDisha</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" data-target="section-1">Home</a></li>
+                <li><a href="#" data-target="section-2">About</a></li>
+                <li><a href="#" data-target="section-3">Career</a></li>
+                <li><a href="#" data-target="section-4">AI Interview</a></li>
+                <li><a href="#" data-target="section-5">Reports</a></li>
+                <li><a href="#" data-target="section-6">Contact</a></li>
+                <li>
+                    <a href="#profile">Profile</a>
+                    <div class="profile-features">
+                        <a href="#settings">Settings</a>
+                        <a href="#resume">Resume</a>
+                        <a href="#applications">Applications</a>
+                        <a href="#interviews">Interviews</a>
+                        <a href="#saved-jobs">Saved Jobs</a>
+                        <a href="#logout">Logout</a>
+                    </div>
+                </li>
+                <li><a href="#"><img src="assests/svgnotification.svg" alt="Notifications" class="notification-icon"></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <button class="login-button" onclick="openLogin()">Login</button>
+    <button class="chatbot-button" onclick="toggleChatbot()">Assistant</button>
+
+    <div id="chatbot-container" class="chatbot-container">
+        Hello! How can I assist you?
+    </div>
+
+    <iframe id="login-frame" src="login.html" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:30; border:none;"></iframe>
+
+    <div id="main-content">
+        <div class="section-container active" id="section-1">
+            <div class="video-grid">
+                <video src="assests/video1.mp4" autoplay muted loop></video>
+                <video src="assests/video3.mp4" autoplay muted loop></video>
+                <video src="assests/video2.mp4" autoplay muted loop></video>
+                <video src="assests/video4.mp4" autoplay muted loop></video>
+            </div>
+            <div class="content">
+                <h1>Welcome to NewDisha!</h1>
+                <p>Your AI-powered job screening dashboard.</p>
+            </div>
+        </div>
+
+        <div class="section-container" id="section-2">
+            <div class="about-container">
+                <div class="about-left">
+                    <div class="about-heading">About Project</div>
+                    <div class="about-description">
+                        NewDisha is an AI-powered job screening platform designed to transform the hiring process. It empowers candidates to build their careers by providing a realistic interview experience through an interactive 3D avatar. This avatar asks job-specific questions, listens actively, and gives feedback to help individuals improve their communication and confidence. For recruiters, NewDisha ensures smarter hiring by evaluating candidates based on relevance, clarity, and overall performance—making recruitment faster, fairer, and more accurate.
+                    </div>
+                    <div class="about-features">
+                        <div class="feature-row" data-img="assests/feature1.jpg">
+                            <span>3D Avatar Interviews</span>
+                        </div>
+                        <div class="feature-row" data-img="assests/feature2.jpg">
+                            <span>Smart Candidate Evaluation</span>
+                        </div>
+                        <div class="feature-row" data-img="assests/feature3.jpg">
+                            <span>Career Building Support</span>
+                        </div>
+                        <div class="feature-row" data-img="assests/feature4.jpg">
+                            <span>Faster Hiring Decisions</span>
+                        </div>
+                        <div class="feature-row" data-img="assests/feature5.jpg">
+                            <span>Real-Time Reporting</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-right">
+                    <div class="preview-wrapper">
+                        <div class="slide-container">
+                            <img class="preview-img" src="assests/logo.png" alt="Default Logo" />
+                            <img class="preview-img" src="assests/feature1.jpg" alt="Feature" />
+                            <img class="preview-img" src="assests/feature2.jpg" alt="Feature" />
+                            <img class="preview-img" src="assests/feature3.jpg" alt="Feature" />
+                            <img class="preview-img" src="assests/feature4.jpg" alt="Feature" />
+                            <img class="preview-img" src="assests/feature5.jpg" alt="Feature" />
+                            <img class="preview-img" src="assests/logo.png" alt="Default Logo" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container career-section" id="section-3">
+            <div class="content career-content">
+                <div class="points-container">
+                    <div class="seeker-points">
+                        <h3>For Job Seekers</h3>
+                        <ul class="seeker-benefits">
+                            <li data-slide-index="0">Realistic Interview Simulations</li>
+                            <li data-slide-index="1">Personalized Performance Feedback</li>
+                            <li data-slide-index="2">Improve Communication Skills</li>
+                            <li data-slide-index="3">Gain Confidence for Applications</li>
+                        </ul>
+                    </div>
+                    <div class="image-slideshow-container">
+                        <div class="preview-wrapper">
+                            <div class="slide-container career-slides">
+                                <img class="preview-img" src="assests/seeker_slide1.png" alt="Seeker Point 1" />
+                                <img class="preview-img" src="assests/seeker_slide2.png" alt="Seeker Point 2" />
+                                <img class="preview-img" src="assests/seeker_slide3.png" alt="Seeker Point 3" />
+                                <img class="preview-img" src="assests/seeker_slide4.png" alt="Seeker Point 4" />
+                                <img class="preview-img" src="assests/recruiter_slide1.png" alt="Recruiter Point 1" />
+                                <img class="preview-img" src="assests/recruiter_slide2.png" alt="Recruiter Point 2" />
+                                <img class="preview-img" src="assests/recruiter_slide3.png" alt="Recruiter Point 3" />
+                                <img class="preview-img" src="assests/recruiter_slide4.png" alt="Recruiter Point 4" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="recruiter-points">
+                        <h3>For Recruiters</h3>
+                        <ul class="recruiter-benefits">
+                            <li data-slide-index="4">Efficiently Screen More Candidates</li>
+                            <li data-slide-index="5">Objective AI-Driven Evaluation</li>
+                            <li data-slide-index="6">Identify Top Relevant Talent</li>
+                            <li data-slide-index="7">Reduce Time and Improve Quality</li>
+                        </ul>
+                    </div>
+                </div>
+        
+                <div class="general-info">
+                    <h3>Join the NewDisha Team</h3>
+                    <p style="width: 400px;white-space: nowrap;">
+                        We are always looking for talented individuals passionate about innovation in HR tech.If you are interested in contributing to our mission, please send your resume <br> and a brief introduction to 
+                        <a href="mailto:careers@newdisha.com">careers@newdisha.com</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container" id="section-4">
+            <div class="about-container">
+                <div class="about-left">
+                    <div class="about-heading">AI Interview Features</div>
+                    <div class="about-description">
+                        Experience next-generation interviewing with our advanced AI-powered features and real-time analysis.
+                    </div>
+                    <div class="about-features">
+                        <div class="feature-row" data-feature="speech-recognition">
+                            <span>Speech Recognition & Analysis</span>
+                            <ul class="feature-details">
+                                <li>Real-time speech-to-text conversion</li>
+                                <li>Voice tone and pitch analysis</li>
+                                <li>Speaking pace and clarity measurement</li>
+                                <li>Filler words detection and tracking</li>
+                                <li>Multilingual support for global interviews</li>
+                                <li>Sentiment analysis during responses</li>
+                            </ul>
+                        </div>
+                        <div class="feature-row" data-feature="3d-avatar">
+                            <span>3D Avatar Interviewing</span>
+                            <ul class="feature-details">
+                                <li>Customizable interviewer avatars</li>
+                                <li>Natural conversation flow</li>
+                                <li>Dynamic facial expressions</li>
+                                <li>Gesture recognition</li>
+                                <li>Real-time feedback indicators</li>
+                            </ul>
+                        </div>
+                        <div class="feature-row" data-feature="performance">
+                            <span>Performance Analytics</span>
+                            <ul class="feature-details">
+                                <li>Detailed response scoring</li>
+                                <li>Communication skills assessment</li>
+                                <li>Body language analysis</li>
+                                <li>Improvement recommendations</li>
+                                <li>Historical performance tracking</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-right">
+                    <div class="preview-wrapper">
+                        <div class="slide-container">
+                            <img class="preview-img" src="assests/speech-recognition.png" alt="Speech Recognition Demo" />
+                            <img class="preview-img" src="assests/3d-avatar.png" alt="3D Avatar Interview" />
+                            <img class="preview-img" src="assests/performance-analytics.png" alt="Performance Analytics" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container" id="section-5">
+            <div class="about-container reports-layout">
+                <div class="about-left">
+                    <div class="about-heading">Reports Overview</div>
+                    <div class="about-description">
+                        Gain valuable insights into your hiring process with our comprehensive reports.
+                        Analyze candidate performance, interview effectiveness, and identify key hiring trends
+                        to optimize your recruitment strategy.
+                    </div>
+                    <div class="about-features">
+                        <div class="feature-row active-report" data-report="candidate-performance">
+                            <span>Candidate Performance</span>
+                        </div>
+                        <div class="feature-row" data-report="interview-effectiveness">
+                            <span>Interview Effectiveness</span>
+                        </div>
+                        <div class="feature-row" data-report="hiring-trends">
+                            <span>Hiring Trends</span>
+                        </div>
+                        <div class="feature-row" data-report="ai-insights">
+                            <span>AI Assessment Insights</span>
+                        </div>
+                        <div class="feature-row" data-report="new-report">
+                            <span>New Report Feature</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-right reports-visual">
+                    <div class="preview-wrapper">
+                        <div class="slide-container reports-slides">
+                            <img class="preview-img active-slide" src="assests/report1.png" alt="Candidate Performance Report" />
+                            <img class="preview-img" src="assests/report2.png" alt="Interview Effectiveness Report" />
+                            <img class="preview-img" src="assests/report3.png" alt="Hiring Trends Report" />
+                            <img class="preview-img" src="assests/report4.png" alt="AI Insights Report" />
+                            <img class="preview-img" src="assests/report5.png" alt="New Report Feature Image" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-container" id="section-6">
+    <div class="contact-container">
+        <div class="contact-card">
+            <div class="author-img"><img src="assests/author1.jpeg" alt="Author 1"></div>
+            <div class="author-name">Harshavardhan</div>
+            <div class="author-role">Developer</div>
+            <div class="author-contact">harsha@example.com</div>
+            <div class="author-description">A passionate developer with expertise in building scalable web applications.</div>
+        </div>
+        <div class="contact-card">
+            <div class="author-img"><img src="assests/author2.jpeg" alt="Author 2"></div>
+            <div class="author-name">Sahana</div>
+            <div class="author-role">UI Designer</div>
+            <div class="author-contact">sahana@example.com</div>
+            <div class="author-description">A creative UI designer focused on user-centered and visually appealing interfaces.</div>
+        </div>
+        <div class="contact-card">
+            <div class="author-img"><img src="assests/author3.jpeg" alt="Author 3"></div>
+            <div class="author-name">Ravi</div>
+            <div class="author-role">Backend Engineer</div>
+            <div class="author-contact">ravi@example.com</div>
+            <div class="author-description">A skilled backend engineer specializing in server-side logic and database management.</div>
+        </div>
+        <div class="contact-card">
+            <div class="author-img"><img src="assests/author4.jpeg" alt="Author 4"></div>
+            <div class="author-name">Divya</div>
+            <div class="author-role">AI Specialist</div>
+            <div class="author-contact">divya@example.com</div>
+            <div class="author-description">An innovative AI specialist dedicated to developing intelligent solutions.</div>
+        </div>
+    </div>
+</div>
+
+  <footer class="footer">
+    &copy; 2025 NewDisha. All rights reserved.
+  </footer>
+  
+  <script src="scripts/main.js">
+  </script>
+
+  <script>
+    function openLogin() {
+      document.getElementById("login-frame").style.display = "block";
+      document.getElementById("main-content").classList.add("blurred");
+    }
+  </script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Existing hover-based sliding effect for About and AI Interview sections
+    const sectionMap = {
+        "section-2": [
+            "3D Avatar Interviews",
+            "Smart Candidate Evaluation",
+            "Career Building Support",
+            "Faster Hiring Decisions",
+            "Real-Time Reporting"
+        ],
+        "section-4": [
+            "Real-Time 3D Avatar Interviewing",
+            "Speech Recognition & Analysis",
+            "Facial Expression & Eye Contact Tracking",
+            "AI-Driven Feedback & Scoring",
+            "Job Role-Specific Question Bank"
+        ]
+    };
+
+    Object.entries(sectionMap).forEach(([sectionId, featureList]) => {
+        const section = document.getElementById(sectionId);
+        if (!section) return;
+
+        const rows = section.querySelectorAll(".feature-row");
+        const container = section.querySelector(".slide-container");
+        const defaultIndex = 0;
+
+        rows.forEach((row, index) => {
+            row.addEventListener("mouseenter", () => {
+                container.style.transition = "transform 0.3s ease-in-out";
+                container.style.transform = `translateY(-${(index + 1) * 400}px)`;
+            });
+
+            row.addEventListener("mouseleave", () => {
+                container.style.transition = "transform 0.3s ease-in-out";
+                container.style.transform = `translateY(-${defaultIndex * 400}px)`;
+            });
+        });
+    });
+
+    // Career Section Slideshow
+    const careerSection = document.querySelector('.career-section'); // Get the career section container
+    const careerSlidesContainer = careerSection ? careerSection.querySelector('.career-slides') : null;
+    const careerSlides = careerSlidesContainer ? careerSlidesContainer.querySelectorAll('.preview-img') : [];
+    const seekerPoints = careerSection ? careerSection.querySelectorAll('.seeker-benefits li') : [];
+    const recruiterPoints = careerSection ? careerSection.querySelectorAll('.recruiter-benefits li') : [];
+    const totalSlides = careerSlides.length;
+    let currentCareerIndex = 0;
+    let careerSlideInterval;
+    const careerIntervalTime = 4000;
+
+    function showCareerSlide(index) {
+        if (careerSlides.length > 0) {
+            careerSlides.forEach(slide => slide.classList.remove('active-slide'));
+            if (careerSlides[index]) {
+                careerSlides[index].classList.add('active-slide');
+            }
+        }
+
+        seekerPoints.forEach(point => point.classList.remove('active'));
+        recruiterPoints.forEach(point => point.classList.remove('active'));
+
+        if (index < seekerPoints.length) {
+            if (seekerPoints[index]) {
+                seekerPoints[index].classList.add('active');
+            }
+        } else if (index >= seekerPoints.length) {
+            const recruiterIndex = index - seekerPoints.length;
+            if (recruiterPoints[recruiterIndex]) {
+                recruiterPoints[recruiterIndex].classList.add('active');
+            }
+        }
+    }
+
+    function nextCareerSlide() {
+        if (totalSlides > 0) {
+            currentCareerIndex = (currentCareerIndex + 1) % totalSlides;
+            showCareerSlide(currentCareerIndex);
+        }
+    }
+
+    function startCareerSlideShow() {
+        if (totalSlides > 1 && careerSlidesContainer) {
+            careerSlideInterval = setInterval(nextCareerSlide, careerIntervalTime);
+        } else if (totalSlides === 1 && careerSlidesContainer) {
+            showCareerSlide(0);
+        }
+    }
+
+    function stopCareerSlideShow() {
+        clearInterval(careerSlideInterval);
+    }
+
+    if (careerSlidesContainer && totalSlides > 0) {
+        startCareerSlideShow();
+
+        seekerPoints.forEach((point, index) => {
+            point.addEventListener('mouseenter', () => {
+                stopCareerSlideShow();
+                showCareerSlide(index);
+            });
+            point.addEventListener('mouseleave', startCareerSlideShow);
+        });
+
+        recruiterPoints.forEach((point, index) => {
+            point.addEventListener('mouseenter', () => {
+                stopCareerSlideShow();
+                showCareerSlide(index + seekerPoints.length);
+            });
+            point.addEventListener('mouseleave', startCareerSlideShow);
+        });
+    }
+});
+</script>
+
+  
+</body>
+</html>

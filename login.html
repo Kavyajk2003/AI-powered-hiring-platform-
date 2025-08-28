@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - NewDisha</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #1c1c1c, #2a2a2a);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+
+    .login-container {
+      background: #111;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #00cfff;
+    }
+
+    .login-container label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .login-container input,
+    .login-container select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      background: #222;
+      border: 1px solid #444;
+      border-radius: 5px;
+      color: white;
+    }
+
+    .login-container input:focus {
+      border-color: #00cfff;
+      outline: none;
+    }
+
+    .login-container button {
+      width: 100%;
+      padding: 10px;
+      background: #00cfff;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      color: black;
+      font-size: 1rem;
+      transition: background 0.3s;
+    }
+
+    .login-container button:hover {
+      background: #00aacc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <h2>Login to NewDisha</h2>
+    <form onsubmit="return validateForm()">
+      <label for="role">Select Role</label>
+      <select id="role" name="role" required>
+        <option value="">-- Choose --</option>
+        <option value="recruiter">Recruiter</option>
+        <option value="seeker">Seeker</option>
+      </select>
+
+      <label for="email">Email</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="Enter your email"
+        required
+      />
+
+      <label for="create-password">Create Password</label>
+      <input
+        type="password"
+        id="create-password"
+        name="create-password"
+        placeholder="Create a password"
+        required
+      />
+
+      <label for="confirm-password">Confirm Password</label>
+      <input
+        type="password"
+        id="confirm-password"
+        name="confirm-password"
+        placeholder="Confirm your password"
+        required
+      />
+
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <script>
+    function validateForm() {
+        const password = document.getElementById("create-password").value;
+        const confirmPassword = document.getElementById("confirm-password").value;
+        const roleSelect = document.getElementById("role");
+        const selectedRole = roleSelect.value;
+
+        if (password.length < 8) {
+            alert("Password must be at least 8 characters long.");
+            return false;
+        }
+
+        if (password !== confirmPassword) {
+            alert("Passwords do not match.");
+            return false;
+        }
+
+        if (!selectedRole) {
+            alert("Please select a role.");
+            return false;
+        }
+
+        // Redirect to user.html with the selected role as a URL parameter
+        window.location.href = `user.html?role=${selectedRole}`;
+
+        return false; // Prevent the default form submission
+    }
+</script>
+  
+
+</body>
+</html>
